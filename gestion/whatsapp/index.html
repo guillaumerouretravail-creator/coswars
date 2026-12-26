@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0624">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coswars WhatsApp">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Conversations WhatsApp · Coswars</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<style>
+  .vocal{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #groupes a{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  /* Contraste élevé : fond presque noir, texte blanc (21 : 1), accent jaune Coswars ; texte de base de 18 px, cibles d'au moins 48 px */
+  :root{--bg:#000;--panel:#0d0a24;--panel2:#171240;--line:#6d62c9;--txt:#fff;--sub:#d6d0f5;--y:#ffd23f;--c:#5cecff;--ok:#7dff6a;--ko:#ff8a9d;--me:#12405a;--them:#1c1750}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  html{background:var(--bg);-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--txt);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;min-height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  a{color:var(--c)}
+  :focus-visible{outline:4px solid var(--y);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .skip{position:absolute;left:8px;top:0;transform:translateY(-300%);background:var(--y);color:#000;padding:12px 16px;font-weight:800;border-radius:8px;z-index:50}
+  .skip:focus{transform:none;top:8px}
+  button,input,textarea{font:inherit;color:inherit}
+  button{min-height:48px;padding:10px 16px;border-radius:12px;border:3px solid #000;background:var(--panel2);color:var(--txt);font-weight:800;cursor:pointer;box-shadow:3px 3px 0 #000}
+  button:hover{filter:brightness(1.2)}
+  button.go{background:var(--y);color:#000}
+  button.danger{background:#5b1022;color:#fff}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  input,textarea{width:100%;background:#000;color:#fff;border:3px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
+  textarea{resize:vertical;min-height:96px}
+  label{font-weight:800;display:block;margin:10px 0 4px}
+  header.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:4px solid var(--line)}
+  header.bar img{width:44px;height:44px;border-radius:11px;border:3px solid #000}
+  header.bar .t{font-weight:900;color:var(--y);font-size:20px;margin:0}
+  header.bar .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #login{max-width:480px;margin:40px auto;padding:0 16px}
+  #login .box{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:20px}
+  .err{color:var(--ko);font-weight:800;min-height:1.5em}
+  .muted{color:var(--sub)}
+  /* deux colonnes sur grand écran, une seule sur téléphone : la liste, puis le fil */
+  #app{display:grid;grid-template-columns:1fr;min-height:calc(100dvh - 72px)}
+  #app[data-vue=fil] #liste{display:none}
+  #app[data-vue=liste] #fil{display:none}
+  @media (min-width:900px){#app{grid-template-columns:minmax(300px,380px) 1fr}#app[data-vue] #liste,#app[data-vue] #fil{display:block}#back-liste{display:none!important}}
+  #liste{border-right:4px solid var(--line);background:var(--panel)}
+  #liste h2{margin:0;padding:14px;font-size:20px;color:var(--y)}
+  #liste ul{list-style:none;margin:0;padding:0}
+  #liste li a{display:block;padding:14px;border-top:2px solid #2a2370;text-decoration:none;color:var(--txt);min-height:64px}
+  #liste li a[aria-current=true]{background:var(--panel2);border-left:8px solid var(--y)}
+  #liste li a:hover{background:#1b1550}
+  #groupes li .nm{display:block;margin:0 12px 10px;min-height:44px;padding:8px 14px;font-weight:700}
+  .g-nom{display:flex;justify-content:space-between;gap:8px;font-weight:900}
+  .g-nom time{font-weight:600;color:var(--sub);font-size:15px;white-space:nowrap}
+  .g-prev{color:var(--sub);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pastille{display:inline-block;background:var(--y);color:#000;font-weight:900;font-size:14px;border-radius:10px;padding:1px 8px;margin-left:6px}
+  #fil{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+  #fil-tete{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel2);border-bottom:3px solid var(--line);position:sticky;top:0;z-index:10}
+  #fil-tete h2{font-size:20px;margin:0;flex:1}
+  #fil-tete .lang{color:var(--sub);font-size:15px;display:block;font-weight:500}
+  #fil-vide{padding:40px 20px;color:var(--sub)}
+  #messages{list-style:none;margin:0;padding:12px;flex:1;overflow-wrap:anywhere}
+  #messages li{margin:0 0 12px;display:flex}
+  #messages li.me{justify-content:flex-end}
+  #messages article{max-width:min(720px,92%);background:var(--them);border:3px solid #000;border-radius:16px;padding:10px 14px;box-shadow:3px 3px 0 #000}
+  #messages li.me article{background:var(--me)}
+  #messages header{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-size:16px;margin-bottom:4px}
+  #messages header strong{color:var(--y)}
+  #messages li.me header strong{color:var(--c)}
+  #messages time{color:var(--sub);font-size:15px}
+  .tag{background:#000;border:2px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px}
+  .fr{margin:4px 0;white-space:pre-wrap}
+  .attente{color:var(--sub);font-style:italic}
+  details{margin-top:6px}
+  summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--c);font-weight:700}
+  details p{white-space:pre-wrap;margin:4px 0;color:var(--sub)}
+  .rep{margin-top:6px;min-height:44px;padding:6px 12px;font-size:16px}
+  .jour{text-align:center;margin:14px 0;color:var(--sub);font-weight:700;list-style:none}
+  #plus{margin:0 12px 8px}
+  #reponses{padding:0 12px}
+  .sortie{background:var(--panel);border:3px solid var(--y);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+  .sortie h3{margin:0 0 6px;font-size:18px;color:var(--y)}
+  .sortie .back{background:#000;border:2px dashed var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+  .sortie .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .etat-ok{color:var(--ok);font-weight:800}.etat-ko{color:var(--ko);font-weight:800}
+  #envoi{position:sticky;bottom:0;background:var(--panel);border-top:4px solid var(--line);padding:10px 14px 14px;margin-top:8px}
+  #cite{background:#000;border:2px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+  #cite span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cite button{min-height:44px;padding:4px 12px}
+  .opts{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .opts label{display:flex;gap:8px;align-items:center;margin:0;font-weight:600}
+  .opts input{width:24px;height:24px;min-height:24px}
+  #annonces{position:fixed;left:0;bottom:0;width:1px;height:1px;overflow:hidden}
+  @media (max-width:640px){body{font-size:17px}header.bar .t{font-size:17px}header.bar img{width:36px;height:36px}#qui-txt{display:none}header.bar .sp{margin-left:0;width:100%;justify-content:space-between}header.bar button{min-height:44px;padding:6px 12px}#aide-rep{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0!important}#zone-reponse{min-height:64px}#envoi{padding:8px 12px 10px}#fil-tete h2{font-size:18px}#fil-tete .lang{font-size:13px}}
+  @media (prefers-reduced-motion:no-preference){button{transition:filter .15s}}
+  /* 25/11 : zone d'écriture épurée : un petit bouton « Nouveau message » en bas, un champ court qui s'ouvre au clic, pour voir plus de messages */
+  #nouveau-msg{margin:6px 12px!important;min-height:38px!important;padding:4px 14px;font-size:15px;align-self:flex-start;width:auto}
+  #envoi{padding:6px 12px 8px;margin-top:2px;border-top-width:2px}
+  #lab-rep{display:block;font-size:14px;margin:0 0 3px}
+  #zone-reponse{min-height:56px}
+  #btn-trad{min-height:40px;margin-top:4px}
+</style>
+</head>
+<body>
+<a class="skip" href="#zone-reponse" id="skip-rep">Aller à la zone de réponse</a>
+<a class="skip" href="#liste" id="skip-liste" style="left:260px">Aller à la liste des groupes</a>
+
+<header class="bar" role="banner">
+  <img src="icone-192.png" alt="">
+  <h1 class="t">Conversations WhatsApp</h1>
+  <span class="sp" id="qui" hidden>
+    <span class="muted" id="qui-txt"></span>
+    <a href="/gestion/" id="lien-back" style="min-height:48px;display:inline-flex;align-items:center">Retour au back de gestion</a>
+    <button type="button" id="sortir">Se déconnecter</button>
+  </span>
+</header>
+
+<div id="login" hidden>
+  <div class="box">
+    <h2 style="margin:0 0 6px;font-size:24px;color:var(--y)">Connexion administrateur</h2>
+    <p class="muted">Réservé à l’équipe Coswars. Même adresse et même mot de passe que le back de gestion.</p>
+    <form id="form-login">
+      <label for="em">Adresse e-mail</label>
+      <input id="em" type="email" autocomplete="username" required inputmode="email" autocapitalize="none" spellcheck="false">
+      <label for="pw">Mot de passe</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <p><button class="go" type="submit" id="go">Se connecter</button></p>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden data-vue="liste">
+  <nav id="liste" aria-label="Groupes WhatsApp">
+    <h2 id="liste-titre" tabindex="-1">Groupes WhatsApp</h2>
+    <button type="button" id="btn-sync" class="go" style="margin:0 12px 8px">Actualiser les groupes</button>
+    <ul id="groupes" aria-labelledby="liste-titre"></ul>
+    <p id="liste-vide" class="muted" style="padding:14px" hidden>Aucun groupe pour l’instant : le robot WhatsApp les enregistre dès qu’il est lancé avec la clé du journal.</p>
+    <section aria-labelledby="notif-titre" style="padding:14px;border-top:2px solid #2a2370">
+      <h3 id="notif-titre" style="margin:0 0 6px;font-size:18px;color:var(--y)">Notifications</h3>
+      <p id="notif-etat" class="muted" role="status" style="margin:0 0 8px"></p>
+      <button type="button" id="btn-notif" hidden>Activer les notifications</button>
+    </section>
+  </nav>
+
+  <main id="fil" aria-label="Conversation">
+    <div id="fil-vide">Choisissez un groupe dans la liste pour lire ses messages.</div>
+    <div id="fil-corps" hidden style="display:flex;flex-direction:column;flex:1">
+      <div id="fil-tete">
+        <button type="button" id="back-liste" aria-label="Revenir à la liste des groupes">← Groupes</button>
+        <h2 id="fil-titre" tabindex="-1"></h2>
+      </div>
+      <button type="button" id="plus" hidden>Voir les messages plus anciens</button>
+      <ol id="messages" aria-label="Messages"></ol>
+      <button type="button" id="nouveau-msg" class="go">Nouveau message</button>
+      <section id="reponses" aria-label="Réponses en préparation"></section>
+      <form id="envoi" aria-labelledby="envoi-titre" hidden>
+        <h3 id="envoi-titre" class="sr">Répondre dans le groupe</h3>
+        <div id="cite" hidden><span id="cite-txt"></span><button type="button" id="cite-x">Ne pas citer</button></div>
+        <label for="zone-reponse" id="lab-rep">Réponse en français</label>
+        <textarea id="zone-reponse" rows="2"></textarea>
+        <button class="go" type="submit" id="btn-trad">Traduire et envoyer</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<div id="robot-ko" role="alert" hidden style="position:fixed;top:0;left:0;right:0;z-index:99;background:#b00020;color:#fff;font-weight:700;padding:10px 14px;text-align:center">Le robot WhatsApp ne répond plus : les nouveaux messages n’arrivent plus.</div>
+<div id="annonces" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="annonces2" class="sr" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+<script>
+'use strict';
+const ESSAI = new URLSearchParams(location.search).get('essai');
+const CFG = ESSAI !== null ? {url: 'http://127.0.0.1:' + (+ESSAI || 54321), key: 'cle-publique'} : {url: 'https://wnsvuzndmcfywbkzrbob.supabase.co', key: 'sb_publishable_BlpLjTWM8D8OQQlkueVW5g_92vJdL7Y'};
+const SKEY = 'coswars.waSession' + (ESSAI !== null ? '.essai' : '');
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const LANGS = {fr: 'français', en: 'anglais', es: 'espagnol', it: 'italien', de: 'allemand', zh: 'chinois', ja: 'japonais', hi: 'hindi', ko: 'coréen', tr: 'turc', ar: 'arabe', pt: 'portugais', ru: 'russe', nl: 'néerlandais'};
+const langNom = c => LANGS[(c || '').slice(0, 2)] || c || 'langue inconnue';
+const hh = v => new Date(v).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris'});
+const jour = v => new Date(v).toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris'});
+const dayK = v => new Date(v).toLocaleDateString('fr-CA', {timeZone: 'Europe/Paris'});
+const court = (t, n = 140) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- annonces pour lecteur d'écran : région « status » polie, vidée puis remplie (sinon un texte identique n'est pas relu)
+let annQ = Promise.resolve();
+// 24/11 : trois repères sonores différents (consigne de l'utilisateur) : 1) envoyé au traducteur, 2) le traducteur a répondu, 3) livré dans le groupe
+let _ac = null;
+function son(k) {
+  try {
+    _ac = _ac || new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state === 'suspended') _ac.resume();
+    const t0 = _ac.currentTime + .02;
+    const note = (f, dt, d, type, vol) => { const o = _ac.createOscillator(), g = _ac.createGain(); o.type = type; o.frequency.value = f; o.connect(g); g.connect(_ac.destination);
+      g.gain.setValueAtTime(0, t0 + dt); g.gain.linearRampToValueAtTime(vol, t0 + dt + .012); g.gain.exponentialRampToValueAtTime(.0008, t0 + dt + d); o.start(t0 + dt); o.stop(t0 + dt + d + .05) };
+    if (k === 'envoi') { note(523, 0, .14, 'sine', .22); note(784, .11, .2, 'sine', .22) }                                   // envoyé au traducteur : deux notes qui montent, courtes
+    else if (k === 'traduit') { note(659, 0, .22, 'triangle', .24); note(784, .15, .22, 'triangle', .24); note(1047, .3, .55, 'triangle', .26) }   // traduction reçue : petit arpège de trois notes
+    else if (k === 'livre') { note(196, 0, .12, 'square', .1); note(1319, .1, .9, 'sine', .22); note(1976, .1, .7, 'sine', .12) }               // livré dans le groupe : « pop » grave puis cloche claire
+  } catch (e) {}
+}
+function annonce(t, urgent) {
+  const el = urgent ? $('#annonces2') : $('#annonces');
+  annQ = annQ.then(async () => { el.textContent = ''; await wait(60); el.textContent = t; await wait(1200); });
+}
+
+// ---------- session et appels (mêmes comptes que le back : fonction is_admin de Supabase)
+let sess = null; try { sess = JSON.parse(localStorage.getItem(SKEY) || 'null') } catch (e) {}
+const keep = j => { sess = {access: j.access_token, refresh: j.refresh_token, email: (j.user && j.user.email) || (sess && sess.email) || ''}; try { localStorage.setItem(SKEY, JSON.stringify(sess)) } catch (e) {} };
+async function refresh() {
+  if (!sess || !sess.refresh) throw new Error('session expirée');
+  const r = await fetch(CFG.url + '/auth/v1/token?grant_type=refresh_token', {method: 'POST', headers: {apikey: CFG.key, 'Content-Type': 'application/json'}, body: JSON.stringify({refresh_token: sess.refresh})});
+  const j = await r.json(); if (!j.access_token) throw new Error('session expirée'); keep(j);
+}
+async function rpc(fn, args = {}, retry = true) {
+  const r = await fetch(CFG.url + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {apikey: CFG.key, Authorization: 'Bearer ' + (sess ? sess.access : CFG.key), 'Content-Type': 'application/json'}, body: JSON.stringify(args)});
+  if ((r.status === 401 || r.status === 403) && retry && sess) { await refresh(); return rpc(fn, args, false) }
+  const t = await r.text(); let j; try { j = t ? JSON.parse(t) : null } catch (e) { j = t }
+  if (!r.ok) throw new Error((j && (j.message || j.error_description)) || ('erreur ' + r.status));
+  return j;
+}
+function deconnecter() { sess = null; try { localStorage.removeItem(SKEY) } catch (e) {} clearInterval(T1); clearInterval(T2); location.hash = ''; montrerLogin() }
+$('#sortir').onclick = deconnecter;
+$('#form-login').onsubmit = async ev => {
+  ev.preventDefault(); $('#err').textContent = ''; $('#go').disabled = true;
+  try {
+    const r = await fetch(CFG.url + '/auth/v1/token?grant_type=password', {method: 'POST', headers: {apikey: CFG.key, 'Content-Type': 'application/json'}, body: JSON.stringify({email: $('#em').value.trim().toLowerCase(), password: $('#pw').value})});
+    const j = await r.json(); if (!j.access_token) throw new Error('Adresse ou mot de passe incorrect.');
+    keep(j); $('#pw').value = '';
+    if (!await rpc('is_admin')) { deconnecter(); throw new Error('Ce compte n’est pas administrateur.') }
+    demarrer();
+  } catch (e) { $('#err').textContent = e.message } finally { $('#go').disabled = false }
+};
+function montrerLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#qui').hidden = true; document.title = 'Connexion · Conversations WhatsApp · Coswars'; $('#em').focus() }
+
+// ---------- état
+function ouvrirForm() { $('#envoi').hidden = false; $('#zone-reponse').focus(); $('#envoi').scrollIntoView({block: 'nearest'}) }
+let seenTot = {};
+try { seenTot = JSON.parse(localStorage.getItem('coswars.waTot' + (ESSAI !== null ? '.essai' : '')) || '{}') } catch (e) {}
+const saveTot = () => { try { localStorage.setItem('coswars.waTot' + (ESSAI !== null ? '.essai' : ''), JSON.stringify(seenTot)) } catch (e) {} };
+const nbNonLus = g => (g.id !== cur && g.last_id && g.last_id > (lastSeen[g.id] || 0)) ? Math.max(1, (g.total || 0) - (seenTot[g.id] ?? (g.total || 0))) : 0;   // messages non lus de chaque groupe
+let G = [], cur = null, MS = new Map(), maxId = 0, minId = 0, annoncesVues = new Set(), T1 = null, T2 = null, citeId = null, citeTxt = '', lastSeen = {};
+try { lastSeen = JSON.parse(localStorage.getItem('coswars.waVu' + (ESSAI !== null ? '.essai' : '')) || '{}') } catch (e) {}
+const saveSeen = () => { try { localStorage.setItem('coswars.waVu' + (ESSAI !== null ? '.essai' : ''), JSON.stringify(lastSeen)) } catch (e) {} };
+let groupesInit = false, outSig = '', outEtats = new Map();
+
+async function demarrer() {
+  notifEtat().catch(() => {});
+  $('#login').hidden = true; $('#app').hidden = false; $('#qui').hidden = false; $('#qui-txt').textContent = sess.email || '';
+  await chargerGroupes(true); route();
+  clearInterval(T1); clearInterval(T2);
+  T1 = setInterval(() => chargerGroupes(false).catch(() => {}), 2000);
+  T2 = setInterval(() => { if (cur) rafraichirFil().catch(() => {}) }, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { chargerGroupes(false).catch(() => {}); if (cur) rafraichirFil().catch(() => {}) } });
+}
+
+// ---------- liste des groupes
+const gById = id => G.find(g => g.id === id);
+async function chargerGroupes(premier) {
+  rpc('wa_admin_status').then(r => { const b = $('#robot-ko'); const ko = r && r.age > 45; if (b.hidden === ko) { b.hidden = !ko; if (ko) annonce('Le robot WhatsApp ne répond plus.', true) } }).catch(() => {});
+  const L = await rpc('wa_admin_groups');
+  const ancien = new Map(G.map(g => [g.id, g]));
+  G = (L || []).slice().sort((a, b) => (b.last_at || '').localeCompare(a.last_at || ''));
+  if (!premier) for (const g of G) { const o = ancien.get(g.id);
+    // nouveau message dans un autre groupe : annoncé (le groupe ouvert annonce ses propres messages)
+    if (o && g.last_id > o.last_id && !MUET.has(g.id) && (!cur || cur !== g.id) && g.last_author && !/^Équipe|^Réponse automatique/.test(g.last_author)) annonce(`${g.name}, ${g.last_author} : ${court(g.last_text, 220)}`) }
+  dessinerListe();
+}
+// ---------- groupes en silencieux (par appareil) : plus de notification, de vibration ni d'annonce à voix haute pour leurs nouveaux messages
+let MUET = new Set(); try { MUET = new Set(JSON.parse(localStorage.getItem('coswars.waMuet') || '[]')) } catch (e) {}
+async function muetSync() { try { localStorage.setItem('coswars.waMuet', JSON.stringify([...MUET])) } catch (e) {}
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await rpc('wa_admin_push_muted_set', {p_endpoint: sub.endpoint, p_groups: [...MUET]}) } catch (e) {} }
+function basculerMuet(id) { const g = gById(id) || {name: 'Ce groupe'}; const on = !MUET.has(id); if (on) MUET.add(id); else MUET.delete(id); muetSync(); dessinerListe();
+  annonce(on ? `${g.name} est en silencieux : plus d’alerte ni de vibration.` : `${g.name} : alertes réactivées.`, true) }
+function menuOptions(titre, boutons, retour) {
+  const m = $('#menu-g'); if (m) m.remove();
+  const d = document.createElement('div'); d.id = 'menu-g'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Options : ' + titre);
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:99';
+  d.innerHTML = `<div style="background:var(--bg,#fff);color:var(--tx,#000);padding:18px;border-radius:14px;min-width:260px;max-width:90vw;display:flex;flex-direction:column;gap:12px"><strong>${esc(titre)}</strong>${boutons.map((b, i) => `<button type="button" class="go" data-i="${i}" style="font-size:18px;padding:14px">${esc(b[0])}</button>`).join('')}<button type="button" data-i="x" style="font-size:18px;padding:14px">Annuler</button></div>`;
+  document.body.appendChild(d); const fin = () => { d.remove(); try { retour && retour() } catch (e) {} };
+  d.querySelectorAll('button').forEach(b => b.onclick = () => { const i = b.dataset.i; if (i !== 'x') boutons[+i][1](); fin() });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape') fin() }); d.querySelector('button').focus();
+}
+function menuGroupe(id) {
+  const g = gById(id); if (!g) return; const on = MUET.has(id);
+  menuOptions(g.name, [[on ? 'Réactiver les alertes' : 'Passer en silencieux', () => basculerMuet(id)]], () => { const a = [...document.querySelectorAll('#groupes a')].find(x => x.getAttribute('href') === '#/g/' + encodeURIComponent(id)); if (a) a.focus() });
+}
+async function copier(t) { try { await navigator.clipboard.writeText(t) } catch (e) { const z = document.createElement('textarea'); z.value = t; z.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(z); z.select(); try { document.execCommand('copy') } catch (x) {} z.remove() } annonce('Message copié.', true); son('livre') }
+function menuMessage(li) {
+  const m = MS.get(+li.id.slice(1)); if (!m) return; const orig = String(m.original || '').trim(), fr = String(m.fr || '').trim(), bt = [];
+  if (fr) bt.push(['Copier le message', () => copier(fr)]); if (orig && orig !== fr) bt.push(['Copier le texte d’origine', () => copier(orig)]);
+  if (!bt.length) bt.push(['Copier le message', () => copier(orig)]);
+  menuOptions('message de ' + (m.author || 'membre'), bt, () => { const h = li.querySelector('.fr, .muted, .attente'); const r = li.querySelector('button.rep'); (r || li).focus && (r || li).focus() });
+}
+const cibleMenu = t => { if (!t.closest) return null; const a = t.closest('#groupes a'); if (a) return () => menuGroupe(decodeURIComponent(a.getAttribute('href').slice(4))); const li = t.closest('#messages li[id^="m"]'); if (li) return () => menuMessage(li); return null };
+(() => { let t = null, fait = false, x0 = 0, y0 = 0;
+  document.addEventListener('touchstart', e => { const f = cibleMenu(e.target); if (!f) return; fait = false; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t = setTimeout(() => { fait = true; f() }, 550) }, {passive: true});
+  const stop = () => { clearTimeout(t) }; document.addEventListener('touchend', stop); document.addEventListener('touchcancel', stop);
+  document.addEventListener('touchmove', e => { if (Math.abs(e.touches[0].clientX - x0) > 12 || Math.abs(e.touches[0].clientY - y0) > 12) stop() }, {passive: true});
+  document.addEventListener('contextmenu', e => { const f = cibleMenu(e.target); if (!f) return; e.preventDefault(); clearTimeout(t); if (!fait) f() });
+  document.addEventListener('click', e => { if (fait && e.target.closest && (e.target.closest('#groupes a') || e.target.closest('#messages li'))) { e.preventDefault(); e.stopPropagation(); fait = false } }, true);
+})();
+function dessinerListe() {
+  const ul = $('#groupes'); $('#liste-vide').hidden = G.length > 0;
+  const nonLus = G.filter(g => g.last_id && g.last_id > (lastSeen[g.id] || 0) && g.id !== cur).length;
+  document.title = (nonLus ? `(${nonLus}) ` : '') + 'Conversations WhatsApp · Coswars';
+  const html = G.map(g => {
+    const nb = nbNonLus(g), nl = nb > 0;
+    const vocal = `${MUET.has(g.id) ? 'silencieux, ' : ''}${nl ? nb + ' message' + (nb > 1 ? 's' : '') + ' non lu' + (nb > 1 ? 's' : '') : 'aucun message non lu'}${g.pending ? ', ' + g.pending + ' réponse' + (g.pending > 1 ? 's' : '') + ' en préparation' : ''}`;
+    return `<li><a href="#/g/${encodeURIComponent(g.id)}" ${g.id === cur ? 'aria-current="true"' : ''}>
+      <span class="g-nom"><span>${esc(g.name)}${MUET.has(g.id) ? ' 🔕' : ''}${nl ? '<span class="pastille" aria-hidden="true">' + nb + '</span>' : ''}</span><time aria-hidden="true">${g.last_at ? hh(g.last_at) : ''}</time></span>
+      <span class="vocal">, ${esc(langNom(g.lang))}, ${vocal}. ${g.last_at ? 'Dernier message de ' + esc(g.last_author || '') + ' : ' + esc(court(g.last_text, 120)) : 'Aucun message.'}</span>
+      <span class="g-prev" aria-hidden="true">${g.last_at ? esc(g.last_author || '') + ' : ' + esc(court(g.last_text, 80)) : 'Aucun message'}</span></a></li>`;
+  }).join('');
+  if (html === dessinerListe.last) return;       // rien n'a changé : on ne touche pas à la liste (un toucher en cours sur iPhone serait perdu)
+  dessinerListe.last = html; ul.innerHTML = html;
+}
+
+// ---------- routage : #/ = liste, #/g/<id> = fil
+window.addEventListener('hashchange', route);
+function route() {
+  const m = location.hash.match(/^#\/g\/(.+)$/);
+  if (!m) { cur = null; $('#app').dataset.vue = 'liste'; $('#fil-corps').hidden = true; $('#fil-vide').hidden = false; dessinerListe(); return }
+  ouvrir(decodeURIComponent(m[1]));
+}
+async function ouvrir(id) {
+  if (cur === id && !$('#fil-corps').hidden) { $('#app').dataset.vue = 'fil'; return }
+  cur = id; MS = new Map(); maxId = 0; minId = 0; annoncesVues = new Set(); outSig = ''; outEtats = new Map(); citeId = null; majCite();
+  const g = gById(id) || {name: id, lang: '', target_name: ''};
+  const nb0 = (g.last_id && g.last_id > (lastSeen[id] || 0)) ? Math.max(1, (g.total || 0) - (seenTot[id] ?? (g.total || 0))) : 0;   // 25/11 : messages non lus à l'ouverture du groupe
+  const txtNL = nb0 > 0 ? nb0 + ' message' + (nb0 > 1 ? 's' : '') + ' non lu' + (nb0 > 1 ? 's' : '') : 'Aucun message non lu';
+  $('#app').dataset.vue = 'fil'; $('#fil-vide').hidden = true; $('#fil-corps').hidden = false;
+  $('#fil-titre').innerHTML = `${esc(g.name)}<span class="nonlus${nb0 ? ' oui' : ''}" style="display:inline-block;margin-left:12px;padding:2px 12px;border-radius:12px;font-size:.62em;font-weight:800;background:${nb0 ? '#e63946' : '#2a2a4a'};color:#fff">${txtNL}</span><span class="lang">Le groupe écrit en ${esc(langNom(g.lang))}. Vos réponses partent en ${esc(g.target_name || g.lang_name || langNom(g.lang))}.</span>`;
+  $('#envoi').hidden = true; $('#messages').innerHTML = ''; $('#reponses').innerHTML = ''; $('#zone-reponse').value = ''; $('#plus').hidden = true;
+  document.title = g.name + ' · Conversations WhatsApp · Coswars';
+  try { const L = await rpc('wa_admin_messages', {p_group: id, p_limit: 60}); if (cur !== id) return; ajouter(L, true); rafraichirSorties(true) } catch (e) { annonce('Chargement impossible : ' + e.message, true) }
+  lastSeen[id] = Math.max(lastSeen[id] || 0, maxId); saveSeen(); { const g0 = gById(id); if (g0) { seenTot[id] = g0.total || 0; saveTot() } } dessinerListe();
+  const t = $('#fil-titre'); if (NOUVEAU === id) { NOUVEAU = null; ouvrirForm() } else t.focus();
+  annonce(g.name + ', ' + txtNL, true);
+  try { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(g.name + ', ' + txtNL); u.lang = 'fr-FR'; speechSynthesis.speak(u) } } catch (e) {}
+}
+$('#back-liste').onclick = () => { location.hash = '#/'; setTimeout(() => $('#liste-titre').focus(), 50) };
+
+// ---------- messages
+function liMsg(m) {
+  const li = document.createElement('li'); li.id = 'm' + m.id; li.className = m.from_me ? 'me' : 'them';
+  majLi(li, m); return li;
+}
+function majLi(li, m) {
+  const orig = String(m.original || '').trim(), fr = m.fr, voc = m.kind === 'voice', memeLangue = (m.lang || '').startsWith('fr') || fr === orig;
+  const qui = m.from_me ? esc(m.author || 'Équipe Coswars') : esc(m.author || 'Membre');
+  li.innerHTML = `<article aria-labelledby="h${m.id}">
+    <header><strong id="h${m.id}">${qui}</strong><time datetime="${esc(m.sent_at)}">${hh(m.sent_at)}</time>${voc ? '<span class="tag">🎤 Vocal</span>' : ''}</header>
+    ${fr == null ? '<p class="attente">Traduction en cours…</p>' + (orig ? `<p class="muted" lang="${esc((m.lang || '').slice(0, 2) || 'und')}">${esc(orig)}</p>` : '') : `<p class="fr">${esc(fr || (voc ? '(Message vocal que le robot n’a pas pu transcrire : il faut l’écouter dans WhatsApp.)' : ''))}</p>`}
+    <button type="button" class="rep" data-id="${m.id}" >Répondre</button></article>`;
+}
+function ajouter(L, initial) {
+  const ol = $('#messages'); let derniereJour = null;
+  const nouveaux = [];
+  for (const m of L || []) {
+    if (MS.has(m.id)) { const old = MS.get(m.id); if (old.fr !== m.fr || old.lang !== m.lang) { MS.set(m.id, m); const li = $('#m' + m.id); if (li) majLi(li, m); if (m.fr != null) annoncerMsg(m) } continue }
+    MS.set(m.id, m); nouveaux.push(m);
+  }
+  if (nouveaux.length) {
+    const avantBas = ol.getBoundingClientRect().bottom <= innerHeight + 120 || initial;
+    const anciens = initial ? [] : nouveaux.filter(m => minId && m.id < minId);
+    const neufs = nouveaux.filter(m => !anciens.includes(m));
+    if (anciens.length) { const ref = ol.firstElementChild; for (const m of anciens) ol.insertBefore(liMsg(m), ref) }
+    for (const m of neufs) {
+      const last = [...ol.querySelectorAll('li[data-jour]')].pop(); derniereJour = last ? last.dataset.jour : null;
+      if (dayK(m.sent_at) !== derniereJour) { const s = document.createElement('li'); s.className = 'jour'; s.dataset.jour = dayK(m.sent_at); s.textContent = jour(m.sent_at); ol.appendChild(s) }
+      ol.appendChild(liMsg(m));
+      if (!initial) annoncerMsg(m);
+    }
+    maxId = Math.max(maxId, ...nouveaux.map(m => m.id)); minId = minId ? Math.min(minId, ...nouveaux.map(m => m.id)) : Math.min(...nouveaux.map(m => m.id));
+    if (cur) { lastSeen[cur] = Math.max(lastSeen[cur] || 0, maxId); saveSeen(); const g1 = gById(cur); if (g1) { seenTot[cur] = g1.total || 0; saveTot() } }
+    if (avantBas && !anciens.length) setTimeout(() => ol.lastElementChild && ol.lastElementChild.scrollIntoView({block: 'end'}), 30);
+  }
+  $('#plus').hidden = !(MS.size >= 60);
+}
+function annoncerMsg(m) {
+  if (m.from_me || annoncesVues.has(m.id)) return; annoncesVues.add(m.id);
+  annonce(`${m.author || 'Membre'} : ${court(m.fr ?? m.original, 300)}`);
+}
+async function rafraichirFil() {
+  const id = cur; if (!id) return;
+  // les 40 derniers : détecte les nouveaux messages et l'arrivée des traductions
+  let L = null; try { L = await rpc('wa_admin_messages', {p_group: id, p_limit: 40}) } catch (e) { console.error(e) }
+  if (cur !== id) return; if (L) { try { ajouter(L, false) } catch (e) { console.error(e) } }
+  try { await rafraichirSorties(false) } catch (e) { console.error(e) }   // les réponses en préparation se rafraîchissent même si l'affichage des messages a un souci
+}
+$('#plus').onclick = async () => {
+  const id = cur, b = $('#plus'); b.disabled = true;
+  try { const L = await rpc('wa_admin_messages', {p_group: id, p_before: minId, p_limit: 60}); if (cur !== id) return; if (!L.length) { b.hidden = true; annonce('Plus aucun message ancien.', true) } else { ajouter(L, false); annonce(L.length + ' messages ajoutés.', true) } }
+  catch (e) { annonce('Impossible : ' + e.message, true) } finally { b.disabled = false }
+};
+$('#messages').addEventListener('click', ev => {
+  const b = ev.target.closest('button.rep'); if (!b) return; const m = MS.get(+b.dataset.id); if (!m) return;
+  citeId = m.id; citeTxt = `${m.author || 'Membre'} : ${court(m.fr ?? m.original, 90)}`; majCite(); ouvrirForm(); annonce('Réponse à ' + (m.author || 'Membre'), true);
+});
+// 24/11 : « Nouveau message » dans n'importe quel groupe de la liste (ouvre le groupe et place le curseur dans la zone d'écriture, sans citer personne) ;
+// « Actualiser les groupes » demande au robot de relire tous les groupes et sous-groupes de communauté de son compte WhatsApp
+$('#groupes').addEventListener('click', ev => { const b = ev.target.closest('button.nm'); if (!b) return; ev.preventDefault(); const id = b.dataset.g; citeId = null; majCite();
+  if (cur === id) { $('#app').dataset.vue = 'fil'; ouvrirForm() } else { NOUVEAU = id; location.hash = '#/g/' + encodeURIComponent(id) } annonce('Nouveau message : écrivez-le en français.', true) });
+let NOUVEAU = null;
+$('#btn-sync').onclick = async () => { const b = $('#btn-sync'); b.disabled = true; b.textContent = 'Actualisation…';
+  try { await rpc('wa_admin_sync'); annonce('Actualisation demandée au robot.', true);
+    for (let i = 0; i < 25; i++) { await wait(1500); const st = await rpc('wa_admin_sync_state'); if (!st.pending) { await chargerGroupes(false); annonce(`Groupes actualisés : ${G.length} groupe${G.length > 1 ? 's' : ''}.`, true); son('livre'); return } }
+    annonce('Le robot n’a pas répondu : il est peut-être arrêté.', true) }
+  catch (e) { annonce('Actualisation impossible : ' + e.message, true) } finally { b.disabled = false; b.textContent = 'Actualiser les groupes' } };
+function majCite() { try { $('#lab-rep').textContent = citeId ? 'Réponse en français' : 'Nouveau message en français' } catch (e) {} $('#cite').hidden = !citeId; $('#cite-txt').textContent = citeId ? 'En réponse à ' + citeTxt : '' }
+$('#cite-x').onclick = () => { citeId = null; majCite(); $('#zone-reponse').focus() };
+$('#nouveau-msg').onclick = () => { citeId = null; majCite(); ouvrirForm(); annonce('Nouveau message : écrivez-le en français.', true) };
+
+// ---------- réponses : écrire en français → traduction par le robot → aperçu modifiable → envoi
+$('#envoi').onsubmit = async ev => {
+  ev.preventDefault(); const t = $('#zone-reponse').value.trim(); if (!t) { annonce('Écrivez d’abord votre réponse.', true); $('#zone-reponse').focus(); return }
+  const b = $('#btn-trad'); b.disabled = true;
+  try { await rpc('wa_admin_send', {p_group: cur, p_body_fr: t, p_reply_to: citeId}); $('#zone-reponse').value = ''; citeId = null; majCite(); $('#envoi').hidden = true; son('envoi'); annonce('Traduction et envoi en cours.', true); await rafraichirSorties(true); }
+  catch (e) { annonce('Connexion instable : appuyez de nouveau, votre texte est conservé.', true) } finally { b.disabled = false }
+};
+const AUTO = new Map();
+const ETAT = {a_traduire: 'Traduction en cours…', a_valider: 'Traduction prête : vérifiez puis envoyez.', a_envoyer: 'Envoi en cours…', envoye: 'Envoyé dans le groupe.', erreur: 'Erreur'};
+async function rafraichirSorties(force) {
+  const id = cur; if (!id) return;
+  const L = await rpc('wa_admin_outbox', {p_group: id}); if (cur !== id) return;
+  // annonces des changements d'état
+  for (const o of L) { const av = outEtats.get(o.id); if (av !== o.status) { outEtats.set(o.id, o.status);
+    if (av !== undefined || force) { if (o.status === 'a_valider' && av !== 'a_valider') { son('traduit'); annonce('Traduction prête.', true) } if (o.status === 'envoye' && av) { son('livre'); annonce('Envoyé.', true) } if (o.status === 'erreur') annonce('Erreur d’envoi : ' + (o.error || 'inconnue'), true) } } }
+  for (const o of L) if (o.status === 'a_valider' && (!AUTO.has(o.id) || Date.now() - AUTO.get(o.id) > 8000)) { AUTO.set(o.id, Date.now()); rpc('wa_admin_approve', {p_id: o.id}).then(() => { outSig = ''; return rafraichirSorties(true) }).catch(() => {}) }   // 24/11 : plus de relecture, la traduction part tout de suite
+  const sig = JSON.stringify(L.map(o => [o.id, o.status, o.body_target, o.back_fr, o.error]));
+  const sur = $('#reponses').contains(document.activeElement) && /TEXTAREA|BUTTON|INPUT/.test(document.activeElement.tagName) && document.activeElement.dataset.o;
+  if (sig === outSig || (sur && !force)) return; outSig = sig;
+  const g = gById(cur) || {};
+  const cible = g.target_name || g.lang_name || langNom(g.lang);
+  $('#reponses').innerHTML = L.filter(o => o.status !== 'envoye' || Date.now() - new Date(o.created_at) < 600000).map(o => carteSortie(o, cible)).join('');
+}
+function carteSortie(o, cible) {
+  const st = o.status; const idn = 'o' + o.id;
+  if (st === 'a_traduire') return `<div class="sortie" role="group" aria-label="Traduction en cours"><h3>Traduction</h3><p class="fr">${esc(o.body_fr)}</p><p class="attente" role="status">Traduction en cours…</p><div class="row"><button type="button" data-o="${o.id}" data-act="annuler">Annuler</button></div></div>`;
+  if (st === 'a_valider') return `<div class="sortie" role="group" aria-label="Envoi"><h3>Envoi</h3><p class="fr">${esc(o.body_target)}</p><p class="attente" role="status">Envoi en cours…</p></div>`;
+  if (st === 'a_envoyer') return `<div class="sortie" role="group" aria-label="Envoi"><h3>Envoi</h3><p class="fr">${esc(o.body_target)}</p><p class="attente" role="status">Envoi en cours…</p></div>`;
+  if (st === 'erreur') return `<div class="sortie" role="group" aria-label="Réponse en erreur"><h3 class="etat-ko">Erreur : ${esc(o.error || 'inconnue')}</h3><p class="fr">${esc(o.body_target || o.body_fr)}</p><div class="row"><button type="button" data-o="${o.id}" data-act="reessayer">Réessayer</button><button class="danger" type="button" data-o="${o.id}" data-act="annuler">Abandonner</button></div></div>`;
+  return `<div class="sortie" role="group" aria-label="Réponse envoyée"><h3 class="etat-ok">Envoyé</h3><p class="fr">${esc(o.body_target)}</p></div>`;
+}
+$('#reponses').addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-act]'); if (!b) return; const id = +b.dataset.o, act = b.dataset.act;
+  const fr = $(`#o${id}f`), tr = $(`#o${id}t`), msg = $(`#o${id}m`); b.disabled = true;
+  try {
+    if (act === 'annuler') { await rpc('wa_admin_cancel', {p_id: id}); annonce('Réponse annulée.', true); outSig = ''; await rafraichirSorties(true); $('#zone-reponse').focus() }
+    else if (act === 'reessayer') { await rpc('wa_admin_retry', {p_id: id}); outSig = ''; await rafraichirSorties(true) }
+    else if (act === 'maj') {
+      const dFr = fr && fr.value.trim() !== fr.dataset.orig.trim(), dTr = tr && tr.value.trim() !== tr.dataset.orig.trim();
+      if (!dFr && !dTr) { if (msg) msg.textContent = 'Vous n’avez rien modifié.'; annonce('Vous n’avez rien modifié.', true) }
+      else { if (dTr) await rpc('wa_admin_edit', {p_id: id, p_body_target: tr.value}); else await rpc('wa_admin_edit', {p_id: id, p_body_fr: fr.value});
+        annonce(dTr ? 'Traduction enregistrée, retraduction en français en cours.' : 'Nouvelle traduction en cours.', true); outSig = ''; await rafraichirSorties(true) } }
+    else if (act === 'envoyer') {
+      const dirty = (fr && fr.value.trim() !== fr.dataset.orig.trim()) || (tr && tr.value.trim() !== tr.dataset.orig.trim());
+      if (dirty) { const t = 'Vous avez modifié le texte : appuyez d’abord sur « Mettre à jour la traduction », vérifiez la retraduction, puis envoyez.'; if (msg) msg.textContent = t; annonce(t, true); }
+      else { await rpc('wa_admin_approve', {p_id: id}); annonce('Envoi demandé.', true); outSig = ''; await rafraichirSorties(true) } }
+  } catch (e) { if (msg) msg.textContent = 'Échec : ' + e.message; annonce('Échec : ' + e.message, true) } finally { b.disabled = false }
+});
+
+// ---------- raccourci : Alt+R (ou Option+R) met le curseur dans la zone de réponse
+document.addEventListener('keydown', ev => { if (ev.altKey && (ev.code === 'KeyR') && cur) { ev.preventDefault(); ouvrirForm() } if (ev.altKey && ev.code === 'KeyG') { ev.preventDefault(); location.hash = '#/'; setTimeout(() => $('#liste-titre').focus(), 50) } });
+$('#skip-rep').onclick = ev => { ev.preventDefault(); if (cur) ouvrirForm() };
+$('#skip-liste').onclick = ev => { ev.preventDefault(); $('#liste-titre').focus() };
+if (ESSAI !== null) $('#lien-back').href = '/gestion/index.html?essai=' + ESSAI;
+if ('serviceWorker' in navigator && ESSAI === null && (location.protocol === 'https:')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---------- notifications (Web Push) : activées par l'administrateur sur cet appareil ; sur iPhone, seulement dans l'application ajoutée à l'écran d'accueil (iOS 16.4 ou plus)
+const VAPID = 'BFjNxxDrK8sidsh4D7N_D_-2fUraGPrUo4OYCpBdlZR3rryIKm7eXg8OXYwHcmA6XgQje_6rSsmDhb8mf0YPM2Q';
+const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))) };
+async function notifEtat() {
+  const b = $('#btn-notif'), e = $('#notif-etat');
+  if (ESSAI !== null || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    const ios = /iPhone|iPad/.test(navigator.userAgent), appli = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    e.textContent = ESSAI !== null ? 'Notifications indisponibles en essai.' : ios && !appli ? 'Pour recevoir des notifications sur iPhone, ajoutez d’abord cette page à l’écran d’accueil (bouton Partager, puis Sur l’écran d’accueil), ouvrez l’application depuis son icône, puis revenez ici.' : 'Ce navigateur ne sait pas envoyer de notifications.'; b.hidden = true; return }
+  const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+  if (Notification.permission === 'denied') { e.textContent = 'Les notifications sont refusées pour cette application : autorisez-les dans les Réglages de l’iPhone, Notifications, Coswars WhatsApp.'; b.hidden = true; return }
+  if (sub && Notification.permission === 'granted') { rpc('wa_admin_push_save', {p_sub: sub.toJSON()}).then(muetSync).catch(() => {}); e.textContent = ''; b.textContent = 'Désactiver les notifications'; b.dataset.act = 'off' }
+  else { e.textContent = ''; b.textContent = 'Activer les notifications'; b.dataset.act = 'on' }
+  b.hidden = false;
+}
+$('#btn-notif').onclick = async () => {
+  const b = $('#btn-notif'); b.disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (b.dataset.act === 'off') { const sub = await reg.pushManager.getSubscription(); if (sub) { await rpc('wa_admin_push_delete', {p_endpoint: sub.endpoint}).catch(() => {}); await sub.unsubscribe() } annonce('Notifications désactivées.', true) }
+    else {
+      const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error('autorisation refusée');
+      const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(VAPID)});
+      await rpc('wa_admin_push_save', {p_sub: sub.toJSON()}); annonce('Notifications activées sur cet appareil.', true) }
+  } catch (e) { annonce('Notifications : ' + e.message, true) } finally { b.disabled = false; notifEtat().catch(() => {}) }
+};
+// ---------- départ
+if (sess) rpc('is_admin').then(ok => ok ? demarrer() : deconnecter()).catch(() => montrerLogin()); else montrerLogin();
+</script>
+</body>
+</html>
